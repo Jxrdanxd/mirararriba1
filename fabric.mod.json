@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "nomirarcielo",
+  "version": "${version}",
+  "name": "No Mires el Cielo",
+  "description": "Si miras al cielo, la cámara te obliga a apartar la vista con un giro circular.",
+  "environment": "client",
+  "entrypoints": { "client": ["cl.nomirarcielo.NoMirarCieloClient"] },
+  "mixins": ["nomirarcielo.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

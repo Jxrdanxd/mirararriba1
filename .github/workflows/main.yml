@@ -1,0 +1,44 @@
+name: Compilar JAR
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ordenar carpetas automáticamente
+        run: |
+          mkdir -p gradle/wrapper src/main/resources/assets/nomirarcielo/lang
+          mv -f gradle-wrapper.* gradle/wrapper/ 2>/dev/null || true
+          mv -f fabric.mod.json *.mixins.json src/main/resources/ 2>/dev/null || true
+          mv -f en_us.json es_*.json src/main/resources/assets/nomirarcielo/lang/ 2>/dev/null || true
+          for f in *.java; do
+            [ -f "$f" ] || continue
+            PKG=$(grep -m1 '^package ' "$f" | sed -E 's/package[[:space:]]+([^;]+);.*/\1/' | tr '.' '/')
+            if [ -n "$PKG" ]; then
+              mkdir -p "src/main/java/$PKG"
+              mv -f "$f" "src/main/java/$PKG/"
+            fi
+          done
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Dar permisos a Gradle
+        run: chmod +x gradlew
+
+      - name: Compilar con Gradle
+        run: ./gradlew build
+
+      - name: Subir archivo JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-compilado
+          path: build/libs/*.jar
